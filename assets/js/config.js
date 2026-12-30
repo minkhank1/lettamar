@@ -33,222 +33,282 @@
             }
         };
 
-        // Base64 Encoded API Links
+        // Helper for generating ranges concisely
+        const range = (prefix, start, end) =>
+            Array.from({ length: end - start + 1 }, (_, i) => `${prefix}${start + i}`);
+
+        // Updated Category Configs
         const categoryConfigs = {
-            "B-MYANMAR": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1NWUFOTUFSLnBocA==", icon: "fa-film" },
-            "B-CHINA": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1DSElOQS5waHA=", icon: "fa-dragon" },
-            "B-SHORT1": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1TSE9SVC5waHA=", icon: "fa-bolt" },
-            "B-LONG": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1MT05HLnBocA==", icon: "fa-video" },
-            "B-BOY": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1CQUJZQk9ZLnBocA==", icon: "fa-user-ninja" },
-            "B-SOLO": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1TT0xPLnBocA==", icon: "fa-user" },
-            "B-SHORT2": { type: "api", url: "aHR0cHM6Ly92aWRlby5qb2VsYXkudXMvVC1TSE9SVFRXTy5waHA=", icon: "fa-play-circle" },
+            "B-MYANMAR": {
+                type: "generated", icon: "fa-film",
+                generator: () => {
+                    const links = [];
+                    for (let i = 1; i <= 8; i++) {
+                        links.push(`https://ssh.joegyi.uk/myanmar-ssh.php?id=123myanmar${i}`);
+                    }
+                    return links;
+                }
+            },
+            "B-CHINA": {
+                type: "generated", icon: "fa-dragon",
+                generator: () => [
+                    ...[152, 180, 235, 237, 238, 244, 250, 256].map(id => `https://ssh.joegyi.uk/freetwo-ssh.php?id=123freetwo${id}`),
+                    ...Array.from({ length: 59 }, (_, i) => `https://ssh.joegyi.uk/china-ssh.php?id=123china${i + 1}`)
+                ]
+            },
+            "B-SHORT1": {
+                type: "generated", icon: "fa-bolt",
+                generator: () => {
+                    const links = ["https://ssh.joegyi.uk/short-ssh.php?id=innsat000"];
+                    for (let i = 1; i <= 345; i++) {
+                        links.push(`https://ssh.joegyi.uk/freetwo-ssh.php?id=123freetwo${i}`);
+                    }
+                    for (let i = 1; i <= 558; i++) {
+                        links.push(`https://ssh.joegyi.uk/short-ssh.php?id=123short${i}`);
+                    }
+                    return links;
+                }
+            },
+            "B-LONG": {
+                type: "generated", icon: "fa-video",
+                generator: () => [
+                    218,
+                    ...Array.from({ length: 9 }, (_, i) => i + 236),
+                    ...Array.from({ length: 390 }, (_, i) => i + 1)
+                        .filter(n => n !== 75 && n !== 218 && (n < 236 || n > 244) && n !== 299 && n !== 356)
+                ].map(id => `https://joegyi.uk/long.php?id=123long${id}`)
+            },
+            "B-BOY": {
+                type: "generated", icon: "fa-user-ninja",
+                generator: () => Array.from({ length: 42 }, (_, i) => `https://joegyi.uk/babyboy.php?id=123btb${i + 1}`)
+            },
+            "B-SOLO": {
+                type: "generated", icon: "fa-user",
+                generator: () => Array.from({ length: 75 }, (_, i) => `https://ssh.joegyi.uk/solo-ssh.php?id=123freesatpatpya${i + 1}`)
+            },
+            "B-SHORT2": {
+                type: "generated", icon: "fa-play-circle",
+                generator: () => {
+                    const links = [];
+                    for (let i = 1; i <= 4970; i++) {
+                        links.push(`https://ssh.joegyi.uk/freeone-ssh.php?id=123freeone${i}`);
+                    }
+                    for (let i = 1; i <= 950; i++) {
+                        links.push(`https://ssh.joegyi.uk/shorttwo-ssh.php?id=123shorttwo${i}`);
+                    }
+                    return links;
+                }
+            },
             
             "MYANMAR HM": {
                 type: "generated", icon: "fa-crown",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9tbS5qb2VtbS51cy9tbW5ldy5waHA=");
-                    const addRange = (prefix, max) => { for(let i=1; i<=max; i++) links.push(`${baseUrl}?id=${prefix}${i}`); };
-                    addRange("26mmnew", 133); addRange("25mmnew", 121); addRange("24mmnew", 170);
-                    addRange("23mmnew", 36); addRange("22mmnew", 189); addRange("21mmnew", 79);
-                    addRange("20mmnew", 59); addRange("9mmnew", 48); addRange("8mmnew", 40);
-                    addRange("7mmnew", 153); addRange("6mmnew", 68); addRange("5mmnew", 105);
-                    addRange("4mmnew", 67); addRange("3mmnew", 73); addRange("2mmnew", 112);
-                    addRange("1mmnew", 114);
-                    for(let i=2; i<=1308; i++) links.push(`${baseUrl}?id=mmnew${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/mmnew-apk.php?id=";
+                    return [
+                        ...range("31mmnew", 1, 202),
+                        ...range("30mmnew", 1, 239),
+                        ...range("29mmnew", 100, 235),
+                        ...range("28mmnew", 1, 121),
+                        ...range("27mmnew", 1, 138),
+                        ...range("26mmnew", 1, 133),
+                        ...range("25mmnew", 1, 121),
+                        ...range("24mmnew", 1, 170),
+                        ...range("23mmnew", 1, 36),
+                        ...range("22mmnew", 1, 189),
+                        ...range("21mmnew", 1, 79),
+                        ...range("20mmnew", 1, 59),
+                        ...range("9mmnew", 1, 48),
+                        ...range("8mmnew", 1, 40),
+                        ...range("7mmnew", 1, 153),
+                        ...range("6mmnew", 1, 68),
+                        ...range("5mmnew", 1, 105),
+                        ...range("4mmnew", 1, 67),
+                        ...range("3mmnew", 1, 73),
+                        ...range("2mmnew", 1, 112),
+                        ...range("1mmnew", 1, 114),
+                        ...range("mmnew", 2, 1308)
+                    ].map(id => baseUrl + id);
                 }
             },
             "MYANMAR OLD": {
                 type: "generated", icon: "fa-clock-rotate-left",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9tbW9sZC5waHA=");
-                    for(let i=1; i<=2674; i++) links.push(`${baseUrl}?id=mmold${i}`);
-                    for(let i=1; i<=3914; i++) links.push(`${baseUrl}?id=123mmold${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/mmold-apk.php?id=";
+                    return [
+                        ...range("mmold", 1, 2674),
+                        ...range("123mmold", 1, 3914)
+                    ].map(id => baseUrl + id);
                 }
             },
             "MYANMAR SOLO": {
                 type: "generated", icon: "fa-star",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9tbS5qb2VtbS51cy9tbXNvbG8ucGhw");
-                    const add = (prefix, count) => { for(let i=1; i<=count; i++) links.push(`${baseUrl}?id=${prefix}${i}`); };
-                    add("10mmsolo", 49); add("9mmsolo", 34); add("8mmsolo", 79); add("7mmsolo", 83);
-                    add("6mmsolo", 32); add("5mmsolo", 47); add("2mmsolo", 83); add("1mmsolo", 99);
-                    for(let i=1; i<=1861; i++) links.push(`${baseUrl}?id=mmsolo${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/mmsolo-apk.php?id=";
+                    return [
+                        ...range("14mmsolo", 1, 39),
+                        ...range("13mmsolo", 1, 109),
+                        ...range("12mmsolo", 1, 106),
+                        ...range("11mmsolo", 1, 68),
+                        ...range("10mmsolo", 1, 49),
+                        ...range("9mmsolo", 1, 34),
+                        ...range("8mmsolo", 1, 79),
+                        ...range("7mmsolo", 1, 83),
+                        ...range("6mmsolo", 1, 32),
+                        ...range("5mmsolo", 1, 47),
+                        ...range("2mmsolo", 1, 83),
+                        ...range("1mmsolo", 1, 99),
+                        ...range("mmsolo", 1, 1861)
+                    ].map(id => baseUrl + id);
                 }
             },
             "ASIA SOLO": {
                 type: "generated", icon: "fa-earth-asia",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9tbWFzaWEucGhw");
-                    for(let i=1; i<=10; i++) links.push(`${baseUrl}?id=asiasolo${i}`);
-                    for(let i=1; i<=1770; i++) links.push(`${baseUrl}?id=mmasia${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/mmasia-apk.php?id=";
+                    return [
+                        ...range("asiasolo", 2, 10),
+                        ...range("mmasia", 1, 1770)
+                    ].map(id => baseUrl + id);
                 }
             },
             "MYA MYA": {
                 type: "generated", icon: "fa-gem",
                 generator: () => {
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9teWFteWEucGhw");
-                    const links = [
-                        `${baseUrl}?id=001mya1`, `${baseUrl}?id=001mya2`,
-                        `${baseUrl}?id=001mya3`, `${baseUrl}?id=4mmnew43`,
-                        `${baseUrl}?id=myamya1000`
-                    ];
-                    for(let i=1; i<=147; i++) links.push(`${baseUrl}?id=myamya${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/myamya-apk.php?id=";
+                    return [
+                        "myamya0001",
+                        ...range("001mya", 1, 3),
+                        "4mmnew43",
+                        "myamya1000",
+                        ...range("myamya", 1, 147)
+                    ].map(id => baseUrl + id);
                 }
             },
             "MYANMAR STORY": {
                 type: "generated", icon: "fa-book-open",
-                generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9zdG9yeS5waHA=");
-                    const loop = (p, n) => { for(let i=1; i<=n; i++) links.push(`${baseUrl}?id=${p}${i}`); };
-                    loop("003long", 4); loop("002long", 4); loop("001long", 4); loop("sarhtar", 7);
-                    loop("000long", 10); loop("2story", 2); loop("1mmstory", 8); loop("thungagin", 4);
-                    loop("othermayar", 3); loop("hunter", 2); loop("yamarkpin", 2);
-                    
-                    const singles = [
-                        "mmgt1", "allmintamee", "athae", "father2", "123achitkot1", "123firstmg", "123freekone",
-                        "123hotel", "123hoteldate", "123khing", "123loenee", "123loveold", "123madain",
-                        "123mingalar", "123yadanar", "123yangon"
-                    ];
-                    singles.forEach(s => links.push(`${baseUrl}?id=${s}`));
-
-                    loop("123akon", 5); loop("123chitchin", 2); loop("123freefar", 3); loop("123friend", 2);
-                    loop("123karmamake", 4); loop("123mamagyi", 3); loop("123threenarnyi", 2); loop("123tomalay", 2);
-                    loop("123waisar", 4); loop("123year", 4);
-                    
-                    for(let i=1; i<=2; i++) links.push(`${baseUrl}?id=marmarwai${i}`);
-                    for(let i=4; i<=6; i++) links.push(`${baseUrl}?id=marmarwai${i}`);
-                    loop("12story", 103);
-                    return links;
-                }
+                generator: () => [
+                    "https://video.moenatmin.uk/story-apk.php?id=a-sar-htoe-kar-ma-1",
+                    "https://video.moenatmin.uk/story-apk.php?id=a-sar-htoe-kar-ma-2",
+                    "https://video.moenatmin.uk/story-apk.php?id=a-sar-htoe-kar-ma-3",
+                    "https://video.moenatmin.uk/story-apk.php?id=a-sar-htoe-kar-ma-4",
+                    "https://video.moenatmin.uk/story-apk.php?id=a-sar-htoe-kar-ma-5"
+                ]
             },
             "MYANMAR CAM": {
                 type: "generated", icon: "fa-video",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9tbS5qb2VtbS51cy9raG9lLnBocA==");
-                    for(let i=1; i<=12; i++) links.push(`${baseUrl}?id=10khoe${i}`);
-                    links.push(`${baseUrl}?id=123rgyi`);
-                    for(let i=1; i<=9; i++) links.push(`${baseUrl}?id=8khoe${i}`);
-                    links.push(`${baseUrl}?id=7khoe`);
-                    for(let i=1; i<=8; i++) links.push(`${baseUrl}?id=5khoe${i}`);
-                    for(let i=1; i<=16; i++) links.push(`${baseUrl}?id=4khoe${i}`);
-                    for(let i=1; i<=3; i++) links.push(`${baseUrl}?id=3khoe${i}`);
-                    for(let i=1; i<=29; i++) links.push(`${baseUrl}?id=2khoe${i}`);
-                    links.push(`${baseUrl}?id=1khoe15`);
-                    for(let i=2; i<=14; i++) links.push(`${baseUrl}?id=1khoe${i}`);
-                    links.push(`${baseUrl}?id=1khoe1`);
-                    for(let i=1; i<=868; i++) links.push(`${baseUrl}?id=khoe${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/khoe-apk.php?id=";
+                    return [
+                        ...range("12khoe", 1, 18),
+                        ...range("11khoe", 1, 30),
+                        ...range("10khoe", 1, 12),
+                        "123rgyi",
+                        ...range("8khoe", 1, 9),
+                        "7khoe",
+                        ...range("5khoe", 1, 8),
+                        ...range("4khoe", 1, 16),
+                        ...range("3khoe", 1, 3),
+                        ...range("2khoe", 1, 29),
+                        "1khoe15",
+                        ...range("1khoe", 2, 14),
+                        "1khoe1",
+                        ...range("khoe", 1, 868)
+                    ].map(id => baseUrl + id);
                 }
             },
             "MYANMAR OAE": {
                 type: "generated", icon: "fa-film",
-                generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9hb2UucGhw");
-                    for(let i=1; i<=1207; i++) links.push(`${baseUrl}?id=123aoe${i}`);
-                    return links;
-                }
+                generator: () => Array.from(
+                    { length: 1207 },
+                    (_, i) => `https://video.moenatmin.uk/aoe-apk.php?id=123aoe${i + 1}`
+                )
             },
             "ANI": {
                 type: "generated", icon: "fa-paw",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy96b28ucGhw");
-                    for(let i=1; i<=200; i++) links.push(`${baseUrl}?id=1zoo${i}`);
-                    for(let i=1; i<=182; i++) links.push(`${baseUrl}?id=123zoo${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/zoo-apk.php?id=";
+                    return [
+                        ...range("1zoo", 1, 200),
+                        ...range("123zoo", 1, 182)
+                    ].map(id => baseUrl + id);
                 }
             },
             "PARKIN": {
                 type: "generated", icon: "fa-tree",
-                generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9wYXJraW4ucGhw");
-                    for(let i=1; i<=27; i++) links.push(`${baseUrl}?id=parkin${i}`);
-                    return links;
-                }
+                generator: () => Array.from(
+                    { length: 27 },
+                    (_, i) => `https://video.moenatmin.uk/parkin-apk.php?id=parkin${i + 1}`
+                )
             },
             "MYANMAR WATER": {
                 type: "generated", icon: "fa-droplet",
-                generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy93YXRlci5waHA=");
-                    for(let i=1; i<=426; i++) links.push(`${baseUrl}?id=water${i}`);
-                    return links;
-                }
+                generator: () => Array.from(
+                    { length: 425 },
+                    (_, i) => `https://video.moenatmin.uk/water-apk.php?id=water${i + 2}`
+                )
             },
             "MYANMAR AUNTY": {
                 type: "generated", icon: "fa-heart",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy9hbnR5LnBocA==");
-                    for(let i=1; i<=17; i++) links.push(`${baseUrl}?id=4anty${i}`);
-                    for(let i=1; i<=19; i++) links.push(`${baseUrl}?id=2anty${i}`);
-                    for(let i=1; i<=42; i++) links.push(`${baseUrl}?id=1anty${i}`);
-                    for(let i=1; i<=554; i++) links.push(`${baseUrl}?id=123anty${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/anty-apk.php?id=";
+                    return [
+                        ...range("5anty", 1, 30),
+                        ...range("4anty", 1, 17),
+                        ...range("2anty", 1, 19),
+                        ...range("1anty", 1, 42),
+                        ...range("123anty", 1, 554)
+                    ].map(id => baseUrl + id);
                 }
             },
             "THINZAR WINT KYAW": {
                 type: "generated", icon: "fa-wand-magic-sparkles",
-                generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy90aGluemFyLnBocA==");
-                    for(let i=1; i<=46; i++) links.push(`${baseUrl}?id=thinzar${i}`);
-                    return links;
-                }
+                generator: () => Array.from(
+                    { length: 46 },
+                    (_, i) => `https://video.moenatmin.uk/thinzar-apk.php?id=thinzar${i + 1}`
+                )
             },
             "MYANMAR HC": {
                 type: "generated", icon: "fa-graduation-cap",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9tbS5qb2VtbS51cy9jbGFzcy5waHA=");
-                    for(let i=1; i<=15; i++) links.push(`${baseUrl}?id=5class${i}`);
-                    for(let i=1; i<=20; i++) links.push(`${baseUrl}?id=4class${i}`);
-                    for(let i=1; i<=19; i++) links.push(`${baseUrl}?id=3class${i}`);
-                    for(let i=1; i<=59; i++) links.push(`${baseUrl}?id=2class${i}`);
-                    for(let i=1; i<=25; i++) links.push(`${baseUrl}?id=1class${i}`);
-                    for(let i=1; i<=170; i++) links.push(`${baseUrl}?id=123class${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/class-apk.php?id=";
+                    return [
+                        ...range("19class", 1, 29),
+                        ...range("5class", 1, 15),
+                        ...range("4class", 1, 20),
+                        ...range("3class", 1, 19),
+                        ...range("2class", 1, 59),
+                        ...range("1class", 1, 25),
+                        ...range("123class", 161, 170),
+                        ...range("123class", 1, 160)
+                    ].map(id => baseUrl + id);
                 }
             },
             "MYANMAR BIGO": {
                 type: "generated", icon: "fa-video",
                 generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9tbS5qb2VtbS51cy9iaWdvLnBocA==");
-                    for(let i=1; i<=148; i++) links.push(`${baseUrl}?id=19bigo${i}`);
-                    for(let i=1; i<=97; i++) links.push(`${baseUrl}?id=18bigo${i}`);
-                    for(let i=1; i<=104; i++) links.push(`${baseUrl}?id=17bigo${i}`);
-                    for(let i=1; i<=197; i++) links.push(`${baseUrl}?id=6bigo${i}`);
-                    for(let i=1; i<=58; i++) links.push(`${baseUrl}?id=5bigo${i}`);
-                    for(let i=1; i<=119; i++) links.push(`${baseUrl}?id=4bigo${i}`);
-                    for(let i=1; i<=82; i++) links.push(`${baseUrl}?id=3bigo${i}`);
-                    for(let i=1; i<=174; i++) links.push(`${baseUrl}?id=2bigo${i}`);
-                    for(let i=1; i<=29; i++) links.push(`${baseUrl}?id=1bigo${i}`);
-                    for(let i=1; i<=860; i++) links.push(`${baseUrl}?id=bigo${i}`);
-                    return links;
+                    const baseUrl = "https://video.moenatmin.uk/bigo-apk.php?id=";
+                    return [
+                        ...range("21bigo", 1, 230),
+                        ...range("20bigo", 1, 262),
+                        ...range("19bigo", 1, 148),
+                        ...range("18bigo", 1, 97),
+                        ...range("17bigo", 1, 104),
+                        ...range("6bigo", 1, 197),
+                        ...range("5bigo", 1, 58),
+                        ...range("4bigo", 1, 119),
+                        ...range("3bigo", 1, 82),
+                        ...range("2bigo", 1, 174),
+                        ...range("1bigo", 1, 29),
+                        ...range("bigo", 1, 860)
+                    ].map(id => baseUrl + id);
                 }
             },
             "THAZIN OO": {
                 type: "generated", icon: "fa-fire",
-                generator: () => {
-                    const links = [];
-                    const baseUrl = decodeApiEndpoint("aHR0cHM6Ly9qb2VtbS51cy90aGluemFyLnBocA==");
-                    for(let i=1; i<=60; i++) links.push(`${baseUrl}?id=thazinoo${i}`);
-                    return links;
-                }
+                generator: () => Array.from(
+                    { length: 60 },
+                    (_, i) => `https://video.moenatmin.uk/thinzar-apk.php?id=thazinoo${i + 1}`
+                )
             },
             "GENERAL": { 
                 type: "json_api", 

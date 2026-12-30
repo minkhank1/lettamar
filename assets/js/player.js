@@ -52,6 +52,8 @@
 
             let hls = null, hideTimeout = null, speed = 1, seeking = false, isIframe = false;
             let isTheaterMode = false;
+            let lastVolume = 1; // Unmute လုပ်ရင် ပြန်ယူမယ့် အသံပမာဏ
+            let isAdjustingControl = false;
 
             if (closeBtn) {
                 closeBtn.classList.add('transition-opacity', 'duration-300');
@@ -107,12 +109,16 @@
             fallbackBtn.onclick = switchToIframeFallback;
 
             function teardown() { 
+                clearTimeout(hideTimeout);
                 if (hls) { hls.destroy(); hls = null; } 
                 video.pause(); 
                 video.removeAttribute('src'); 
                 video.load(); 
                 
                 isIframe = false;
+                speed = 1;
+                if (speedBtn) speedBtn.textContent = '1×';
+                speedMenu.classList.add('hidden');
                 iframe.classList.add('hidden');
                 iframe.src = 'about:blank';
                 video.classList.remove('hidden');
@@ -128,34 +134,38 @@
                 errOv.classList.add('flex'); 
             }
 
+            /* Optimized Icon Swapper (Lag မဖြစ်အောင် တကယ်ပြောင်းမှသာ Lucide ခေါ်မည်) */
+            const swapIcon = (el, name) => { 
+                if (!el) return;
+                if (el.getAttribute('data-lucide') === name) return;
+                el.setAttribute('data-lucide', name); 
+                if (window.lucide) lucide.createIcons(); 
+            };
+
             /* Play / Pause */
             function togglePlay() { 
                 if (isIframe) return;
                 video.paused ? video.play().catch(()=>{}) : video.pause(); 
             }
-            const swapIcon = (el, name) => { 
-                if (!el) return;
-                el.setAttribute('data-lucide', name); 
-                if (window.lucide) lucide.createIcons(); 
-            };
             
             function syncPlayUI() {
                 const paused = video.paused;
                 swapIcon($('center-play-icon'), paused ? 'play' : 'pause');
                 swapIcon($('bottom-play-icon'), paused ? 'play' : 'pause');
-                $('center-play-icon').classList.toggle('translate-x-0.5', paused);
+                const centerIcon = $('center-play-icon');
+                if (centerIcon) centerIcon.classList.toggle('translate-x-0.5', paused);
                 centerControls.classList.toggle('opacity-0', !paused);
             }
 
             video.addEventListener('play', () => { syncPlayUI(); scheduleHide(); });
             video.addEventListener('pause', () => { syncPlayUI(); showControls(); });
-            $('center-play-btn').onclick = togglePlay;
-            $('bottom-play-btn').onclick = togglePlay;
+            $('center-play-btn').onclick = (e) => { e.stopPropagation(); togglePlay(); showControls(); };
+            $('bottom-play-btn').onclick = (e) => { e.stopPropagation(); togglePlay(); showControls(); };
             video.addEventListener('click', togglePlay);
 
             /* Auto-hide controls (2s) - Watermark မပါဘဲ close button ပါဝင်သည် */
             function hideControls() {
-                if (video.paused || isIframe) return;
+                if (video.paused || isIframe || seeking || isAdjustingControl || !speedMenu.classList.contains('hidden')) return;
                 centerControls.classList.add('opacity-0');
                 bottomControls.classList.add('opacity-0');
                 titleBar.classList.add('opacity-0');
@@ -173,7 +183,7 @@
             }
             function scheduleHide() {
                 clearTimeout(hideTimeout);
-                if (!video.paused && !isIframe) {
+                if (!video.paused && !isIframe && !seeking && !isAdjustingControl) {
                     hideTimeout = setTimeout(hideControls, 2000);
                 }
             }
@@ -199,6 +209,11 @@
                 progressBar.style.setProperty('--fill', (p/10) + '%');
                 $('current-time').textContent = $('current-time-2').textContent = fmt(video.currentTime);
             });
+            const startSeek = () => { seeking = true; isAdjustingControl = true; clearTimeout(hideTimeout); };
+            const endSeek = () => { seeking = false; isAdjustingControl = false; scheduleHide(); };
+
+            progressBar.addEventListener('pointerdown', startSeek);
+            progressBar.addEventListener('touchstart', startSeek, { passive: true });
             progressBar.addEventListener('input', () => {
                 seeking = true;
                 progressBar.style.setProperty('--fill', (progressBar.value/10) + '%');
@@ -206,12 +221,15 @@
             });
             progressBar.addEventListener('change', () => {
                 if (video.duration) video.currentTime = progressBar.value/1000 * video.duration;
-                seeking = false;
+                endSeek();
             });
+            progressBar.addEventListener('pointerup', endSeek);
+            progressBar.addEventListener('touchend', endSeek);
 
             /* Skip & Gestures */
             function doFlash(icon) {
-                flash.querySelector('i, svg').setAttribute('data-lucide', icon);
+                const iconEl = flash.querySelector('i, svg');
+                if (iconEl) iconEl.setAttribute('data-lucide', icon);
                 if (window.lucide) lucide.createIcons();
                 flash.style.animation = 'none'; void flash.offsetWidth;
                 flash.style.animation = 'flashpop .5s ease';
@@ -222,19 +240,73 @@
                 doFlash(sec > 0 ? 'rotate-cw' : 'rotate-ccw');
                 showControls();
             }
-            $('center-rewind-btn').onclick = () => skip(-10);
-            $('center-forward-btn').onclick = () => skip(10);
+            $('center-rewind-btn').onclick = (e) => { e.stopPropagation(); skip(-10); };
+            $('center-forward-btn').onclick = (e) => { e.stopPropagation(); skip(10); };
 
-            /* Volume Control */
+            /* Volume Control (Mute Button + Volume Seek Bar ပြင်ဆင်ပြီး) */
             const volumeBar = $('volume-bar');
+            const muteBtn = $('mute-btn');
+            if (volumeBar) {
+                volumeBar.min = 0;
+                volumeBar.max = 100;
+                volumeBar.step = 1;
+                volumeBar.classList.remove('w-0');
+                if (!volumeBar.classList.contains('w-16')) volumeBar.classList.add('w-16');
+            }
+
             function syncVol() {
                 const v = video.muted ? 0 : video.volume;
-                swapIcon($('volume-icon'), v === 0 ? 'volume-x' : v < .5 ? 'volume-1' : 'volume-2');
-                volumeBar.value = v * 100;
-                volumeBar.style.setProperty('--fill', v*100 + '%');
+                const iconName = v === 0 ? 'volume-x' : v < 0.5 ? 'volume-1' : 'volume-2';
+                swapIcon($('volume-icon'), iconName);
+                if (volumeBar) {
+                    const percent = Math.round(v * 100);
+                    volumeBar.value = percent;
+                    volumeBar.style.setProperty('--fill', percent + '%');
+                }
             }
-            $('mute-btn').onclick = () => { video.muted = !video.muted; syncVol(); };
-            volumeBar.addEventListener('input', e => { video.volume = e.target.value/100; video.muted = e.target.value == 0; syncVol(); });
+
+            function toggleMute() {
+                if (video.muted || video.volume === 0) {
+                    video.muted = false;
+                    video.volume = lastVolume > 0 ? lastVolume : 1;
+                } else {
+                    lastVolume = video.volume;
+                    video.muted = true;
+                }
+                syncVol();
+                showControls();
+            }
+
+            if (muteBtn) {
+                muteBtn.onclick = (e) => {
+                    e.stopPropagation();
+                    toggleMute();
+                };
+            }
+
+            if (volumeBar) {
+                const startVol = (e) => { e.stopPropagation(); isAdjustingControl = true; clearTimeout(hideTimeout); };
+                const endVol = () => { isAdjustingControl = false; scheduleHide(); };
+
+                volumeBar.addEventListener('pointerdown', startVol);
+                volumeBar.addEventListener('touchstart', startVol, { passive: true });
+                volumeBar.addEventListener('input', (e) => {
+                    e.stopPropagation();
+                    const val = parseFloat(e.target.value) / 100;
+                    video.volume = isNaN(val) ? 1 : Math.min(1, Math.max(0, val));
+                    if (video.volume > 0) {
+                        lastVolume = video.volume;
+                        video.muted = false;
+                    } else {
+                        video.muted = true;
+                    }
+                    syncVol();
+                });
+                volumeBar.addEventListener('change', endVol);
+                volumeBar.addEventListener('pointerup', endVol);
+                volumeBar.addEventListener('touchend', endVol);
+            }
+
             video.addEventListener('volumechange', syncVol);
             syncVol();
 
@@ -243,19 +315,26 @@
                 const b = document.createElement('button');
                 b.className = 'w-full text-left text-xs px-2 py-1.5 rounded-lg hover:bg-white/10' + (s === 1 ? ' text-brand-400 font-bold' : ' text-gray-300');
                 b.textContent = s + '×';
-                b.onclick = () => { 
+                b.onclick = (e) => { 
+                    e.stopPropagation();
                     speed = s; 
                     video.playbackRate = s; 
                     speedBtn.textContent = s + '×'; 
                     speedMenu.classList.add('hidden'); 
+                    showControls();
                 };
                 speedMenu.appendChild(b);
             });
-            speedBtn.onclick = e => { e.stopPropagation(); speedMenu.classList.toggle('hidden'); };
+            speedBtn.onclick = e => { 
+                e.stopPropagation(); 
+                speedMenu.classList.toggle('hidden'); 
+                clearTimeout(hideTimeout);
+                if (speedMenu.classList.contains('hidden')) scheduleHide();
+            };
             document.addEventListener('click', () => speedMenu.classList.add('hidden'));
 
             /* Mini Player <-> Fullscreen Player Handler */
-            $('fullscreen-btn').onclick = toggleFs;
+            $('fullscreen-btn').onclick = (e) => { e.stopPropagation(); toggleFs(); showControls(); };
             function toggleFs() {
                 const isNativeFs = !!document.fullscreenElement;
                 if (isNativeFs) {
@@ -303,10 +382,10 @@
                 } 
             });
 
-            /* Mobile Touch Gestures */
+            /* Mobile Touch Gestures (Double tap skip, Single tap toggle controls) */
             let lastTap = 0, tapTimer = null;
             container.addEventListener('touchend', e => {
-                if (isIframe || e.target.closest('button') || e.target.closest('input') || e.target.closest('#speed-menu')) return;
+                if (isIframe || isAdjustingControl || e.target.closest('button') || e.target.closest('input') || e.target.closest('#speed-menu')) return;
                 const now = Date.now();
                 if (now - lastTap < 300) {
                     clearTimeout(tapTimer);
@@ -320,8 +399,7 @@
                         if (hidden) {
                             showControls();
                         } else {
-                            clearTimeout(hideTimeout);
-                            showControls();
+                            hideControls();
                         }
                     }, 310);
                 }
@@ -334,7 +412,7 @@
                     case ' ': case 'k': e.preventDefault(); togglePlay(); break;
                     case 'arrowright': skip(10); break;
                     case 'arrowleft': skip(-10); break;
-                    case 'm': video.muted = !video.muted; syncVol(); break;
+                    case 'm': toggleMute(); break;
                     case 'f': toggleFs(); break;
                     case 'escape': closeVideoPlayer(); break;
                 }

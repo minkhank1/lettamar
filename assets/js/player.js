@@ -2,7 +2,6 @@
          * EMBEDDED VIDEO PLAYER CONTROLLER LOGIC
          * ------------------------------------------------------------- */
         let activeVideoUrl = "";
-        let isPlayerHistoryPushed = false;
 
         function openVideoPlayerModal(index) {
             const item = filteredVideoStore[index];
@@ -12,17 +11,11 @@
             document.getElementById("playerModal").classList.remove("hidden");
             document.body.style.overflow = "hidden";
 
-            // Back button နှိပ်ရင် player ကို kill နိုင်အောင် history state ထည့်ခြင်း
-            if (!isPlayerHistoryPushed) {
-                history.pushState({ playerOpen: true }, "", window.location.href);
-                isPlayerHistoryPushed = true;
-            }
-
             let playbackUrl = parseToDirectStreamUrl(activeVideoUrl);
             window.loadVideo(playbackUrl, title);
         }
 
-        function closeVideoPlayer(fromPopState = false) {
+        function closeVideoPlayer() {
             const modal = document.getElementById("playerModal");
             if (modal.classList.contains("hidden")) return;
 
@@ -32,26 +25,11 @@
             }
             if (window.exitTheaterFs) window.exitTheaterFs();
 
+            // Player ကို လုံးဝ kill (teardown) လုပ်ခြင်း
             if (window.teardownPlayer) window.teardownPlayer();
             modal.classList.add("hidden");
             document.body.style.overflow = "";
-
-            // Close (X) ခလုတ် သို့မဟုတ် Esc နဲ့ပိတ်ရင် history ကို ပြန်ရှင်းပေးခြင်း
-            if (!fromPopState && isPlayerHistoryPushed) {
-                isPlayerHistoryPushed = false;
-                history.back();
-            } else if (fromPopState) {
-                isPlayerHistoryPushed = false;
-            }
         }
-
-        // Browser သို့မဟုတ် ဖုန်း Back ခလုတ်နှိပ်ရင် player ကို kill ခြင်း
-        window.addEventListener("popstate", () => {
-            const modal = document.getElementById("playerModal");
-            if (modal && !modal.classList.contains("hidden")) {
-                closeVideoPlayer(true);
-            }
-        });
 
         // Initialize Player Script
         (() => {
@@ -63,6 +41,7 @@
             const centerControls = document.getElementById('center-controls');
             const bottomControls = document.getElementById('bottom-controls');
             const titleBar = document.getElementById('title-bar');
+            const closeBtn = container ? container.querySelector('button[onclick="closeVideoPlayer()"]') : null;
             const spinner = document.getElementById('spinner');
             const flash = document.getElementById('flash');
             const errOv = document.getElementById('error-overlay');
@@ -73,6 +52,10 @@
 
             let hls = null, hideTimeout = null, speed = 1, seeking = false, isIframe = false;
             let isTheaterMode = false;
+
+            if (closeBtn) {
+                closeBtn.classList.add('transition-opacity', 'duration-300');
+            }
 
             window.loadVideo = function(url, title) {
                 teardown(); 
@@ -114,6 +97,7 @@
                 video.classList.add('hidden');
                 centerControls.classList.add('hidden');
                 bottomControls.classList.add('hidden');
+                if (closeBtn) closeBtn.classList.remove('opacity-0', 'pointer-events-none');
                 
                 iframe.classList.remove('hidden');
                 iframe.src = activeVideoUrl;
@@ -134,6 +118,7 @@
                 video.classList.remove('hidden');
                 centerControls.classList.remove('hidden');
                 bottomControls.classList.remove('hidden');
+                if (closeBtn) closeBtn.classList.remove('opacity-0', 'pointer-events-none');
             }
             window.teardownPlayer = teardown;
 
@@ -168,32 +153,32 @@
             $('bottom-play-btn').onclick = togglePlay;
             video.addEventListener('click', togglePlay);
 
-            /* Auto-hide controls */
+            /* Auto-hide controls (2s) - Watermark မပါဘဲ close button ပါဝင်သည် */
+            function hideControls() {
+                if (video.paused || isIframe) return;
+                centerControls.classList.add('opacity-0');
+                bottomControls.classList.add('opacity-0');
+                titleBar.classList.add('opacity-0');
+                if (closeBtn) closeBtn.classList.add('opacity-0', 'pointer-events-none');
+                container.classList.add('hide-cursor');
+            }
             function showControls() {
                 if (isIframe) return;
                 centerControls.classList.remove('opacity-0');
                 bottomControls.classList.remove('opacity-0');
                 titleBar.classList.remove('opacity-0');
+                if (closeBtn) closeBtn.classList.remove('opacity-0', 'pointer-events-none');
                 container.classList.remove('hide-cursor');
                 scheduleHide();
             }
             function scheduleHide() {
                 clearTimeout(hideTimeout);
-                if (!video.paused && !isIframe) hideTimeout = setTimeout(() => {
-                    centerControls.classList.add('opacity-0');
-                    bottomControls.classList.add('opacity-0');
-                    titleBar.classList.add('opacity-0');
-                    container.classList.add('hide-cursor');
-                }, 3000);
+                if (!video.paused && !isIframe) {
+                    hideTimeout = setTimeout(hideControls, 2000);
+                }
             }
             container.addEventListener('mousemove', showControls);
-            container.addEventListener('mouseleave', () => { 
-                if (!video.paused && !isIframe) { 
-                    centerControls.classList.add('opacity-0'); 
-                    bottomControls.classList.add('opacity-0'); 
-                    titleBar.classList.add('opacity-0'); 
-                } 
-            });
+            container.addEventListener('mouseleave', hideControls);
 
             /* Seek Bar & Time Display */
             const progressBar = $('progress-bar');

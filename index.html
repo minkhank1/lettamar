@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="my" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>LETTAMAR - Secure Video Platform</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- HLS.js for .m3u8 playback -->
+    <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Noto Sans Myanmar', 'sans-serif'],
+                        display: ['Space Grotesk', 'Noto Sans Myanmar', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#e8fff7',
+                            100: '#c7fbea',
+                            400: '#3ce3b2',
+                            500: '#00d9a3',
+                            600: '#00b98b',
+                            700: '#009772',
+                            900: '#064e3b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="/assets/css/style.css">
+<base target="_blank">
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-none">
+
+    <!-- Loading Screen (Integrated Verification Loading) -->
+    <div id="loadingScreen" class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center p-4">
+        <div class="relative flex items-center justify-center mb-6">
+            <div class="w-16 h-16 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
+            <i class="fa-solid fa-shield-halved text-emerald-400 absolute text-xl"></i>
+        </div>
+        <h2 class="text-lg font-semibold text-slate-200 mb-1">Access Check</h2>
+        <p id="loadingText" class="text-sm text-slate-400 text-center max-w-xs">Telegram Channel Member ဟုတ်မဟုတ် စစ်ဆေးနေပါသည်...</p>
+    </div>
+
+    <!-- Access Denied Modal -->
+    <div id="accessDeniedModal" class="fixed inset-0 bg-slate-950/95 z-40 hidden flex flex-col items-center justify-center p-6 text-center backdrop-blur-md">
+        <div class="w-20 h-20 bg-red-500/10 rounded-full flex items-center justify-center mb-5 text-red-500 border border-red-500/20">
+            <i class="fa-solid fa-user-lock text-3xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-white mb-2">ဝင်ရောက်ခွင့်မရှိပါ</h2>
+        <p id="accessDeniedMsg" class="text-slate-300 text-sm mb-6 max-w-sm leading-relaxed">
+            ဤ Video များကို ကြည့်ရှုရန်အတွက် မဖြစ်မနေ သတ်မှတ်ထားသော Private Channel သို့ ဝင်ရောက်ထားရန် လိုအပ်ပါသည်။
+        </p>
+        <a id="joinChannelBtn" href="https://t.me/t_me_a_z" target="_blank" 
+           class="w-full max-w-xs py-3 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-medium rounded-xl shadow-lg shadow-emerald-500/25 transition duration-200 flex items-center justify-center gap-2">
+            <i class="fa-brands fa-telegram text-xl"></i>
+            <span>Channel သို့ ဝင်ရောက်မည်</span>
+        </a>
+        <button onclick="checkAccess()" class="mt-4 text-xs text-slate-400 hover:text-white underline underline-offset-4">
+            ဝင်ရောက်ပြီးပါက ဤနေရာကို နှိပ်၍ ပြန်လည်စစ်ဆေးပါ
+        </button>
+    </div>
+
+    <!-- Header -->
+    <header class="sticky top-0 z-30 app-header px-4 sm:px-6 lg:px-8">
+        <div class="max-w-7xl mx-auto header-inner">
+            <button type="button" class="brand-button" onclick="showCategoryPage()" aria-label="LETTAMAR library home">
+                <svg class="brand-symbol" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+                    <rect x="1" y="1" width="34" height="34" rx="9" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M14 11.5L25 18L14 24.5V11.5Z" fill="currentColor"/>
+                </svg>
+                <span>
+                    <span class="brand-name">LETTAMAR</span>
+                    <span class="brand-subtitle">Protected Streaming</span>
+                </span>
+            </button>
+            <div class="header-context" aria-label="Library summary">
+                <span>Media library</span>
+                <span><strong>24</strong> collections</span>
+            </div>
+            <div class="header-actions">
+                <div id="statusBadge" class="status-badge is-verified">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="statusText" class="truncate">VIP Active</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1">
+        
+        <!-- PAGE 1: CATEGORIES OVERVIEW -->
+        <section id="categoryPage" class="space-y-4 sm:space-y-6">
+            <!-- Library overview -->
+            <div class="library-hero">
+                <div>
+                    <p class="eyebrow">Private media library</p>
+                    <h2 class="hero-title">Your secured video library.<br><span>Ready when you are.</span></h2>
+                    <p class="hero-description">Browse curated collections and stream through a protected player built for smooth, focused viewing on any screen.</p>
+                </div>
+                <div class="library-metrics" aria-label="Library features">
+                    <div class="metric"><span class="metric-label">Library</span><strong class="metric-value">24</strong><span class="metric-caption">Collections</span></div>
+                    <div class="metric"><span class="metric-label">Playback</span><strong class="metric-value">HD</strong><span class="metric-caption">Streaming</span></div>
+                    <div class="metric"><span class="metric-label">Access</span><strong class="metric-value">24/7</strong><span class="metric-caption">Available</span></div>
+                </div>
+            </div>
+            <div class="section-heading">
+                <div><h3>Browse categories</h3><p>Select a collection to explore its video library.</p></div>
+                <span class="library-note"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> Protected playback enabled</span>
+            </div>
+
+            <!-- Categories Grid -->
+            <div id="categoryGrid" class="category-grid">
+                <!-- Dynamically Inserted Category Cards -->
+            </div>
+        </section>
+
+        <!-- PAGE 2: CATEGORY DETAIL & ITEMS -->
+        <section id="detailPage" class="hidden space-y-4 sm:space-y-6">
+            <!-- Navigation & Details Header -->
+            <div class="detail-header flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="flex items-center gap-3 sm:gap-4">
+                    <button onclick="showCategoryPage()" class="back-button" aria-label="Back to categories">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5M11 18L5 12L11 6"/></svg>
+                    </button>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 id="currentCategoryTitle" class="detail-title text-xl sm:text-3xl font-semibold text-white">Category Name</h2>
+                            <span id="categoryTypeBadge" class="type-badge text-[9px] sm:text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded border">API</span>
+                        </div>
+                        <p id="totalItemsCount" class="text-xs text-slate-400 mt-0.5">Showing 0 Items</p>
+                    </div>
+                </div>
+
+                <!-- Search Input -->
+                <div class="relative w-full md:w-72">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/></svg>
+                    <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search video items..." class="search-field w-full border pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none transition" aria-label="Search video items">
+                </div>
+            </div>
+
+            <!-- Loading Indicator -->
+            <div id="loadingState" class="hidden py-16 text-center">
+                <div class="inline-block w-10 h-10 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin mb-3"></div>
+                <p class="text-slate-400 font-medium text-sm">Securely fetching video data...</p>
+            </div>
+
+            <!-- Video List Items Grid (10 per page) -->
+            <div id="videoListGrid" class="video-grid">
+                <!-- Dynamically Generated 10 Items -->
+            </div>
+
+            <!-- Pagination Bar -->
+            <div id="paginationContainer" class="pagination-bar px-0 py-4 flex flex-wrap items-center justify-between gap-3">
+                <div id="paginationInfo" class="text-xs text-slate-400">
+                    Page <span id="currentPageNum" class="font-bold text-slate-200">1</span> of <span id="totalPagesNum" class="font-bold text-slate-200">1</span>
+                </div>
+                <div id="paginationControls" class="flex items-center gap-1.5 overflow-x-auto max-w-full py-1">
+                    <!-- Pagination Buttons inserted dynamically -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- EMBEDDED ADVANCED VIDEO PLAYER MODAL -->
+    <div id="playerModal" class="fixed inset-0 bg-black/95 backdrop-blur-xl z-50 flex items-center justify-center p-2 sm:p-4 hidden" role="dialog" aria-modal="true" aria-label="Video player">
+        
+        <!-- Video Container -->
+        <div id="video-container" class="relative w-full max-w-4xl bg-black rounded-xl overflow-hidden shadow-2xl group select-none aspect-video border border-slate-800">
+            
+            <!-- Close Modal Button (Top Left) -->
+            <button onclick="closeVideoPlayer()" aria-label="Close video player" class="absolute top-3 left-3 z-30 p-2.5 rounded-full bg-black/60 hover:bg-black/90 text-white border border-white/10 transition shadow-lg flex items-center justify-center">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Permanent Watermark (Top Right) -->
+            <div class="absolute top-3 right-3 z-30 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 flex items-center gap-1.5 pointer-events-none select-none shadow-xl">
+                <span class="w-2 h-2 rounded-full bg-brand-500 animate-ping"></span>
+                <span class="text-[10px] font-black tracking-widest text-white drop-shadow-md">LETTAMAR</span>
+            </div>
+
+            <!-- Video Element -->
+            <video id="video-element" class="w-full h-full object-contain cursor-pointer" playsinline preload="metadata" controlsList="nodownload noremoteplayback" disablePictureInPicture oncontextmenu="return false;"></video>
+
+            <!-- Embedded IFRAME Fallback Container -->
+            <iframe 
+                id="iframe-element" 
+                class="w-full h-full hidden border-0 pointer-events-auto scale-[1.005]" 
+                allow="autoplay; encrypted-media; picture-in-picture; fullscreen" 
+                allowfullscreen="true"
+                webkitallowfullscreen="true"
+                mozallowfullscreen="true"
+                sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
+            ></iframe>
+
+            <!-- Loading spinner -->
+            <div id="spinner" class="absolute inset-0 z-20 flex items-center justify-center pointer-events-none hidden">
+                <div class="w-12 h-12 rounded-full border-4 border-brand-500/25 border-t-brand-500 animate-spin"></div>
+            </div>
+
+            <!-- Gesture feedback flash -->
+            <div id="flash" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none opacity-0">
+                <div class="w-16 h-16 rounded-full bg-black/70 backdrop-blur flex items-center justify-center border border-white/10">
+                    <i data-lucide="rotate-cw" class="w-7 h-7 text-white"></i>
+                </div>
+            </div>
+
+            <!-- Center Overlay Controls -->
+            <div id="center-controls" class="absolute inset-0 z-10 flex items-center justify-center gap-5 sm:gap-7 bg-black/25 transition-opacity duration-300">
+                <button id="center-rewind-btn" class="p-3 bg-black/50 hover:bg-black/80 rounded-full border border-white/10 hover:scale-110 active:scale-95 transition-all" title="Back 10s">
+                    <i data-lucide="rotate-ccw" class="w-6 h-6"></i>
+                </button>
+                <button id="center-play-btn" class="p-5 sm:p-6 bg-brand-600 hover:bg-brand-500 rounded-full shadow-lg shadow-brand-500/40 hover:scale-110 active:scale-95 transition-all" title="Play/Pause">
+                    <i data-lucide="play" id="center-play-icon" class="w-8 h-8 fill-current translate-x-0.5"></i>
+                </button>
+                <button id="center-forward-btn" class="p-3 bg-black/50 hover:bg-black/80 rounded-full border border-white/10 hover:scale-110 active:scale-95 transition-all" title="Forward 10s">
+                    <i data-lucide="rotate-cw" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <!-- Title -->
+            <div id="title-bar" class="absolute top-0 inset-x-0 z-10 p-3 sm:p-4 pl-14 bg-gradient-to-b from-black/70 to-transparent transition-opacity duration-300 pointer-events-none">
+                <p id="video-title" class="text-xs sm:text-sm font-semibold truncate drop-shadow text-slate-200">Video</p>
+            </div>
+
+            <!-- Bottom Control Bar -->
+            <div id="bottom-controls" class="absolute bottom-0 inset-x-0 z-10 bg-gradient-to-t from-black/95 via-black/60 to-transparent px-3 sm:px-4 pt-10 pb-3 transition-opacity duration-300">
+                <div class="flex items-center gap-2 mb-2.5">
+                    <span id="current-time" class="text-[11px] font-mono text-gray-300 w-9 text-right">0:00</span>
+                    <input id="progress-bar" type="range" min="0" max="1000" value="0" class="flex-1 cursor-pointer">
+                    <span id="duration" class="text-[11px] font-mono text-gray-400 w-9">0:00</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-3 sm:gap-4">
+                        <button id="bottom-play-btn" class="text-gray-200 hover:text-white transition" title="Play/Pause (Space)">
+                            <i data-lucide="play" id="bottom-play-icon" class="w-5 h-5"></i>
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button id="mute-btn" class="text-gray-200 hover:text-white transition" title="Mute (M)">
+                                <i data-lucide="volume-2" id="volume-icon" class="w-5 h-5"></i>
+                            </button>
+                            <input id="volume-bar" type="range" min="0" max="100" value="100" class="w-0 sm:w-16 transition-all duration-200 cursor-pointer">
+                        </div>
+                        <div class="text-[11px] text-gray-300 font-mono hidden sm:block">
+                            <span id="current-time-2">0:00</span> / <span id="duration-2">0:00</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button id="speed-btn" class="text-[11px] font-bold text-gray-200 hover:text-white bg-black/40 hover:bg-black/70 border border-white/10 rounded-lg px-2 py-1 transition" title="Speed">1×</button>
+                        <button id="fullscreen-btn" class="text-gray-200 hover:text-white transition" title="Fullscreen (F)">
+                            <i data-lucide="maximize" id="fullscreen-icon" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Speed menu -->
+            <div id="speed-menu" class="absolute right-3 bottom-16 z-30 hidden bg-gray-900/95 backdrop-blur border border-white/10 rounded-xl p-1.5 min-w-[110px]">
+                <p class="text-[9px] uppercase tracking-widest text-gray-500 px-2 py-1">Speed</p>
+            </div>
+
+            <!-- Error overlay -->
+            <div id="error-overlay" class="absolute inset-0 z-40 hidden flex-col items-center justify-center bg-black/90 backdrop-blur-sm text-center p-6">
+                <i data-lucide="triangle-alert" class="w-10 h-10 text-amber-400 mb-3"></i>
+                <p class="font-semibold text-sm text-white">Playback failed</p>
+                <p id="error-msg" class="text-xs text-gray-400 mt-1 max-w-xs">The source could not be loaded directly.</p>
+                <button id="fallback-iframe-btn" class="mt-4 px-4 py-2 bg-brand-600 hover:bg-brand-500 rounded-lg text-xs font-semibold transition">Try Stream Fallback</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 mt-4">
+        <div class="footer-inner">
+            <p>&copy; 2026 <span class="font-semibold text-slate-300">LETTAMAR</span>. All rights reserved.</p>
+            <span class="footer-status">Protected streaming environment</span>
+        </div>
+    </footer>
+
+    <!-- MAIN SCRIPT LOGIC -->
+    <script src="/assets/js/auth.js" defer></script>
+    <script src="/assets/js/config.js" defer></script>
+    <script src="/assets/js/library.js" defer></script>
+    <script src="/assets/js/player.js" defer></script>
+
+</body>
+</html>

@@ -1,8 +1,8 @@
-
         /* -------------------------------------------------------------
          * EMBEDDED VIDEO PLAYER CONTROLLER LOGIC
          * ------------------------------------------------------------- */
         let activeVideoUrl = "";
+        let isPlayerHistoryPushed = false;
 
         function openVideoPlayerModal(index) {
             const item = filteredVideoStore[index];
@@ -12,15 +12,46 @@
             document.getElementById("playerModal").classList.remove("hidden");
             document.body.style.overflow = "hidden";
 
+            // Back button နှိပ်ရင် player ကို kill နိုင်အောင် history state ထည့်ခြင်း
+            if (!isPlayerHistoryPushed) {
+                history.pushState({ playerOpen: true }, "", window.location.href);
+                isPlayerHistoryPushed = true;
+            }
+
             let playbackUrl = parseToDirectStreamUrl(activeVideoUrl);
             window.loadVideo(playbackUrl, title);
         }
 
-        function closeVideoPlayer() {
+        function closeVideoPlayer(fromPopState = false) {
+            const modal = document.getElementById("playerModal");
+            if (modal.classList.contains("hidden")) return;
+
+            // Fullscreen ဖြစ်နေရင် အရင်ထွက်ပြီး mini player အနေအထား ပြန်ချခြင်း
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
+            if (window.exitTheaterFs) window.exitTheaterFs();
+
             if (window.teardownPlayer) window.teardownPlayer();
-            document.getElementById("playerModal").classList.add("hidden");
+            modal.classList.add("hidden");
             document.body.style.overflow = "";
+
+            // Close (X) ခလုတ် သို့မဟုတ် Esc နဲ့ပိတ်ရင် history ကို ပြန်ရှင်းပေးခြင်း
+            if (!fromPopState && isPlayerHistoryPushed) {
+                isPlayerHistoryPushed = false;
+                history.back();
+            } else if (fromPopState) {
+                isPlayerHistoryPushed = false;
+            }
         }
+
+        // Browser သို့မဟုတ် ဖုန်း Back ခလုတ်နှိပ်ရင် player ကို kill ခြင်း
+        window.addEventListener("popstate", () => {
+            const modal = document.getElementById("playerModal");
+            if (modal && !modal.classList.contains("hidden")) {
+                closeVideoPlayer(true);
+            }
+        });
 
         // Initialize Player Script
         (() => {
@@ -41,6 +72,7 @@
             const $ = id => document.getElementById(id);
 
             let hls = null, hideTimeout = null, speed = 1, seeking = false, isIframe = false;
+            let isTheaterMode = false;
 
             window.loadVideo = function(url, title) {
                 teardown(); 
@@ -116,7 +148,11 @@
                 if (isIframe) return;
                 video.paused ? video.play().catch(()=>{}) : video.pause(); 
             }
-            const swapIcon = (el, name) => { el.setAttribute('data-lucide', name); lucide.createIcons(); };
+            const swapIcon = (el, name) => { 
+                if (!el) return;
+                el.setAttribute('data-lucide', name); 
+                if (window.lucide) lucide.createIcons(); 
+            };
             
             function syncPlayUI() {
                 const paused = video.paused;
@@ -233,21 +269,42 @@
             speedBtn.onclick = e => { e.stopPropagation(); speedMenu.classList.toggle('hidden'); };
             document.addEventListener('click', () => speedMenu.classList.add('hidden'));
 
-            /* Fullscreen Handler */
+            /* Mini Player <-> Fullscreen Player Handler */
             $('fullscreen-btn').onclick = toggleFs;
             function toggleFs() {
-                if (document.fullscreenElement) { document.exitFullscreen().catch(()=>{}); }
-                else if (container.requestFullscreen) container.requestFullscreen().catch(() => theaterFs(true));
-                else theaterFs(true);
+                const isNativeFs = !!document.fullscreenElement;
+                if (isNativeFs) {
+                    document.exitFullscreen().catch(() => {});
+                } else if (isTheaterMode) {
+                    theaterFs(false);
+                } else {
+                    if (container.requestFullscreen) {
+                        container.requestFullscreen().catch(() => theaterFs(true));
+                    } else {
+                        theaterFs(true);
+                    }
+                }
             }
             function theaterFs(on) {
-                if (on) { container.dataset.old = container.style.cssText; container.style.cssText = 'position:fixed;inset:0;z-index:60;border-radius:0;aspect-ratio:auto;max-width:none;'; }
-                else container.style.cssText = container.dataset.old || '';
+                isTheaterMode = on;
+                if (on) {
+                    container.dataset.old = container.style.cssText;
+                    container.style.cssText = 'position:fixed;inset:0;z-index:60;border-radius:0;aspect-ratio:auto;max-width:none;width:100vw;height:100vh;';
+                    swapIcon($('fullscreen-icon'), 'minimize');
+                    $('fullscreen-btn').title = 'Mini Player (F)';
+                } else {
+                    container.style.cssText = container.dataset.old || '';
+                    swapIcon($('fullscreen-icon'), 'maximize');
+                    $('fullscreen-btn').title = 'Fullscreen (F)';
+                }
             }
+            window.exitTheaterFs = () => { if (isTheaterMode) theaterFs(false); };
+
             document.addEventListener('fullscreenchange', () => {
                 const fs = !!document.fullscreenElement;
                 swapIcon($('fullscreen-icon'), fs ? 'minimize' : 'maximize');
-                if (!fs && container.style.position === 'fixed') theaterFs(false);
+                $('fullscreen-btn').title = fs ? 'Mini Player (F)' : 'Fullscreen (F)';
+                if (!fs && isTheaterMode) theaterFs(false);
             });
 
             /* State Handlers & Events */
@@ -299,9 +356,58 @@
             });
         })();
 
-        document.getElementById('playerModal').addEventListener('click', event => {
-            if (event.target.id === 'playerModal') closeVideoPlayer();
-        });
+        // .m3u8 Video Preview များကို သေချာပေါ်စေရန် HLS.js ဖြင့် ချိတ်ဆက်ပေးခြင်း
+        function initM3u8Previews() {
+            const previewVideos = document.querySelectorAll('.video-thumb video');
+            previewVideos.forEach(vid => {
+                if (vid.dataset.hlsInitialized) return;
+                const src = vid.getAttribute('src') || vid.dataset.src || '';
+                if (!src) return;
+
+                vid.dataset.hlsInitialized = 'true';
+                vid.muted = true;
+                vid.playsInline = true;
+
+                const markLoaded = () => {
+                    vid.classList.add('is-loaded');
+                    if (vid.duration && vid.duration > 2) {
+                        vid.currentTime = 2;
+                    }
+                };
+
+                vid.addEventListener('loadeddata', markLoaded, { once: true });
+                vid.addEventListener('canplay', markLoaded, { once: true });
+
+                if (/\.m3u8($|\?)/i.test(src) && window.Hls && Hls.isSupported()) {
+                    const hlsPreview = new Hls({
+                        autoStartLoad: true,
+                        maxBufferLength: 3,
+                        enableWorker: true
+                    });
+                    hlsPreview.loadSource(src);
+                    hlsPreview.attachMedia(vid);
+                    hlsPreview.on(Hls.Events.MANIFEST_PARSED, () => {
+                        vid.classList.add('is-loaded');
+                    });
+                    hlsPreview.on(Hls.Events.ERROR, (e, data) => {
+                        if (data.fatal) {
+                            hlsPreview.destroy();
+                        }
+                    });
+                } else if (vid.canPlayType('application/vnd.apple.mpegurl')) {
+                    vid.src = src;
+                }
+            });
+        }
+
+        const videoListGrid = document.getElementById('videoListGrid');
+        if (videoListGrid) {
+            const previewObserver = new MutationObserver(() => {
+                initM3u8Previews();
+            });
+            previewObserver.observe(videoListGrid, { childList: true, subtree: true });
+            initM3u8Previews();
+        }
 
         // Initialize category cards and run access check on launch
         renderCategoryCards();

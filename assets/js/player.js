@@ -48,24 +48,45 @@
             const speedMenu = document.getElementById('speed-menu');
             const speedBtn = document.getElementById('speed-btn');
             const fallbackBtn = document.getElementById('fallback-iframe-btn');
+            const progressBar = document.getElementById('progress-bar');
             const $ = id => document.getElementById(id);
 
             let hls = null, hideTimeout = null, speed = 1, seeking = false, isIframe = false;
             let isTheaterMode = false;
-            let lastVolume = 1; // Unmute လုပ်ရင် ပြန်ယူမယ့် အသံပမာဏ
+            let lastVolume = 1;
             let isAdjustingControl = false;
+            let controlsShownAt = 0;
 
             if (closeBtn) {
                 closeBtn.classList.add('transition-opacity', 'duration-300');
             }
 
+            // Seek Bar နှင့် Time Display အားလုံးကို 0:00 သို့ Reset ချပေးခြင်း
+            function resetSeekUI() {
+                seeking = false;
+                if (progressBar) {
+                    progressBar.value = 0;
+                    progressBar.style.setProperty('--fill', '0%');
+                }
+                const ct = $('current-time');
+                const ct2 = $('current-time-2');
+                const dur = $('duration');
+                const dur2 = $('duration-2');
+                if (ct) ct.textContent = '0:00';
+                if (ct2) ct2.textContent = '0:00';
+                if (dur) dur.textContent = '0:00';
+                if (dur2) dur2.textContent = '0:00';
+            }
+
             window.loadVideo = function(url, title) {
                 teardown(); 
+                resetSeekUI();
                 errOv.classList.add('hidden'); 
                 errOv.classList.remove('flex');
                 
                 if (title) $('video-title').textContent = title;
                 spinner.classList.remove('hidden');
+                showControls();
 
                 if (/\.m3u8($|\?)/i.test(url) && window.Hls && Hls.isSupported()) {
                     hls = new Hls();
@@ -114,6 +135,7 @@
                 video.pause(); 
                 video.removeAttribute('src'); 
                 video.load(); 
+                resetSeekUI();
                 
                 isIframe = false;
                 speed = 1;
@@ -134,7 +156,7 @@
                 errOv.classList.add('flex'); 
             }
 
-            /* Optimized Icon Swapper (Lag မဖြစ်အောင် တကယ်ပြောင်းမှသာ Lucide ခေါ်မည်) */
+            /* Optimized Icon Swapper */
             const swapIcon = (el, name) => { 
                 if (!el) return;
                 if (el.getAttribute('data-lucide') === name) return;
@@ -154,26 +176,36 @@
                 swapIcon($('bottom-play-icon'), paused ? 'play' : 'pause');
                 const centerIcon = $('center-play-icon');
                 if (centerIcon) centerIcon.classList.toggle('translate-x-0.5', paused);
-                centerControls.classList.toggle('opacity-0', !paused);
             }
 
-            video.addEventListener('play', () => { syncPlayUI(); scheduleHide(); });
+            video.addEventListener('play', () => { syncPlayUI(); showControls(); });
             video.addEventListener('pause', () => { syncPlayUI(); showControls(); });
             $('center-play-btn').onclick = (e) => { e.stopPropagation(); togglePlay(); showControls(); };
             $('bottom-play-btn').onclick = (e) => { e.stopPropagation(); togglePlay(); showControls(); };
-            video.addEventListener('click', togglePlay);
 
-            /* Auto-hide controls (2s) - Watermark မပါဘဲ close button ပါဝင်သည် */
-            function hideControls() {
-                if (video.paused || isIframe || seeking || isAdjustingControl || !speedMenu.classList.contains('hidden')) return;
+            /* Auto-hide controls (2s အတိအကျ) - Watermark မပါဘဲ close button ပါဝင်သည် */
+            function isControlsHidden() {
+                return bottomControls.classList.contains('opacity-0');
+            }
+
+            function hideControls(force = false) {
+                if (!force && (video.paused || isIframe || seeking || isAdjustingControl || !speedMenu.classList.contains('hidden'))) return;
+                // Controls ပြသပြီး 300ms အတွင်း မတော်တဆ ပျောက်သွားခြင်းကို ကာကွယ်ခြင်း
+                if (!force && (Date.now() - controlsShownAt < 300)) {
+                    scheduleHide();
+                    return;
+                }
+                clearTimeout(hideTimeout);
                 centerControls.classList.add('opacity-0');
                 bottomControls.classList.add('opacity-0');
                 titleBar.classList.add('opacity-0');
                 if (closeBtn) closeBtn.classList.add('opacity-0', 'pointer-events-none');
                 container.classList.add('hide-cursor');
             }
+
             function showControls() {
                 if (isIframe) return;
+                controlsShownAt = Date.now();
                 centerControls.classList.remove('opacity-0');
                 bottomControls.classList.remove('opacity-0');
                 titleBar.classList.remove('opacity-0');
@@ -181,19 +213,29 @@
                 container.classList.remove('hide-cursor');
                 scheduleHide();
             }
+
             function scheduleHide() {
                 clearTimeout(hideTimeout);
                 if (!video.paused && !isIframe && !seeking && !isAdjustingControl) {
-                    hideTimeout = setTimeout(hideControls, 2000);
+                    hideTimeout = setTimeout(() => hideControls(false), 2000);
                 }
             }
-            container.addEventListener('mousemove', showControls);
-            container.addEventListener('mouseleave', hideControls);
+
+            // Mouse move (Desktop အတွက်သာ)
+            container.addEventListener('pointermove', (e) => {
+                if (e.pointerType === 'mouse') {
+                    showControls();
+                }
+            });
+            container.addEventListener('mouseleave', () => {
+                if (!video.paused && !isIframe) {
+                    hideControls(true);
+                }
+            });
 
             /* Seek Bar & Time Display */
-            const progressBar = $('progress-bar');
             function fmt(s) { 
-                if (!isFinite(s)) return '0:00'; 
+                if (!isFinite(s) || s < 0) return '0:00'; 
                 s = Math.floor(s); 
                 const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; 
                 return (h ? h+':'+String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); 
@@ -209,17 +251,20 @@
                 progressBar.style.setProperty('--fill', (p/10) + '%');
                 $('current-time').textContent = $('current-time-2').textContent = fmt(video.currentTime);
             });
-            const startSeek = () => { seeking = true; isAdjustingControl = true; clearTimeout(hideTimeout); };
+
+            const startSeek = (e) => { e.stopPropagation(); seeking = true; isAdjustingControl = true; clearTimeout(hideTimeout); };
             const endSeek = () => { seeking = false; isAdjustingControl = false; scheduleHide(); };
 
             progressBar.addEventListener('pointerdown', startSeek);
             progressBar.addEventListener('touchstart', startSeek, { passive: true });
-            progressBar.addEventListener('input', () => {
+            progressBar.addEventListener('input', (e) => {
+                e.stopPropagation();
                 seeking = true;
                 progressBar.style.setProperty('--fill', (progressBar.value/10) + '%');
                 if (video.duration) $('current-time').textContent = fmt(progressBar.value/1000 * video.duration);
             });
-            progressBar.addEventListener('change', () => {
+            progressBar.addEventListener('change', (e) => {
+                e.stopPropagation();
                 if (video.duration) video.currentTime = progressBar.value/1000 * video.duration;
                 endSeek();
             });
@@ -243,7 +288,7 @@
             $('center-rewind-btn').onclick = (e) => { e.stopPropagation(); skip(-10); };
             $('center-forward-btn').onclick = (e) => { e.stopPropagation(); skip(10); };
 
-            /* Volume Control (Mute Button + Volume Seek Bar ပြင်ဆင်ပြီး) */
+            /* Volume Control (Mute Button + Volume Seek Bar) */
             const volumeBar = $('volume-bar');
             const muteBtn = $('mute-btn');
             if (volumeBar) {
@@ -382,10 +427,21 @@
                 } 
             });
 
-            /* Mobile Touch Gestures (Double tap skip, Single tap toggle controls) */
+            /* Video Click / Tap Handler (Desktop နဲ့ Mobile event မထပ်အောင် ခွဲထားသည်) */
             let lastTap = 0, tapTimer = null;
+            let lastTouchTime = 0;
+
+            video.addEventListener('click', (e) => {
+                // Touch ကြောင့် ထပ်ဝင်လာတဲ့ synthetic click ကို ပယ်ဖျက်ခြင်း
+                if (Date.now() - lastTouchTime < 500) return;
+                if (isIframe) return;
+                togglePlay();
+                showControls();
+            });
+
             container.addEventListener('touchend', e => {
                 if (isIframe || isAdjustingControl || e.target.closest('button') || e.target.closest('input') || e.target.closest('#speed-menu')) return;
+                lastTouchTime = Date.now();
                 const now = Date.now();
                 if (now - lastTap < 300) {
                     clearTimeout(tapTimer);
@@ -395,11 +451,10 @@
                 } else {
                     lastTap = now;
                     tapTimer = setTimeout(() => {
-                        const hidden = bottomControls.classList.contains('opacity-0');
-                        if (hidden) {
+                        if (isControlsHidden()) {
                             showControls();
                         } else {
-                            hideControls();
+                            hideControls(true);
                         }
                     }, 310);
                 }
@@ -409,7 +464,7 @@
             document.addEventListener('keydown', e => {
                 if (document.getElementById('playerModal').classList.contains('hidden') || e.target.tagName === 'INPUT') return;
                 switch (e.key.toLowerCase()) {
-                    case ' ': case 'k': e.preventDefault(); togglePlay(); break;
+                    case ' ': case 'k': e.preventDefault(); togglePlay(); showControls(); break;
                     case 'arrowright': skip(10); break;
                     case 'arrowleft': skip(-10); break;
                     case 'm': toggleMute(); break;

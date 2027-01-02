@@ -225,16 +225,19 @@ document.addEventListener('DOMContentLoaded', () => {
  * ------------------------------------------------------------- */
 function scrollToPageTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
+    document.body.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function updateScrollToTopVisibility() {
     const btn = document.getElementById('scrollToTopBtn');
     if (!btn) return;
 
+    const scrollTop = window.pageYOffset || window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
     const playerOpen = !document.getElementById('playerModal')?.classList.contains('hidden');
     const detailOpen = !document.getElementById('trialDetailModal')?.classList.contains('hidden');
     const deniedOpen = !document.getElementById('accessDeniedModal')?.classList.contains('hidden');
-    const shouldShow = window.scrollY > 250 && !playerOpen && !detailOpen && !deniedOpen;
+    const shouldShow = scrollTop > 150 && !playerOpen && !detailOpen && !deniedOpen;
 
     if (shouldShow) {
         btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
@@ -246,4 +249,4 @@ function updateScrollToTopVisibility() {
 }
 
 window.addEventListener('scroll', updateScrollToTopVisibility, { passive: true });
-
+document.addEventListener('scroll', updateScrollToTopVisibility, { passive: true, capture: true });

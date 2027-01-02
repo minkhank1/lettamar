@@ -408,10 +408,11 @@
 
 </body>
 
-        <!-- Scroll to Top Button (Works for both Trial & VIP sections) -->
-    <button id="scrollToTopBtn" type="button" onclick="scrollToPageTop()" aria-label="Scroll to top"
-        class="fixed bottom-5 right-5 z-[35] w-11 h-11 rounded-full bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-500/30 border border-white/15 flex items-center justify-center opacity-0 pointer-events-none translate-y-3 transition-all duration-200 active:scale-95">
-        <i class="fa-solid fa-arrow-up text-sm"></i>
+       <!-- Scroll to Top Button (Always visible on Trial & VIP) -->
+    <button id="scrollToTopBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'});document.documentElement.scrollTop=0;document.body.scrollTop=0;" aria-label="Scroll to top"
+        style="position:fixed;bottom:20px;right:20px;z-index:9999;width:44px;height:44px;border-radius:50%;background:#00b98b;color:#fff;border:1px solid rgba(255,255,255,0.2);box-shadow:0 4px 16px rgba(0,185,139,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <i class="fa-solid fa-arrow-up"></i>
     </button>
+
     
 </html>

@@ -50,7 +50,7 @@
 <body class="min-h-screen flex flex-col justify-between selection:bg-none">
 
     <!-- Loading Screen (Integrated Verification Loading) -->
-    <div id="loadingScreen" class="fixed inset-0 bg-slate-950 z-50 flex flex-col items-center justify-center p-4">
+    <div id="loadingScreen" class="fixed inset-0 bg-slate-950 z-50 hidden flex flex-col items-center justify-center p-4">
         <div class="relative flex items-center justify-center mb-6">
             <div class="w-16 h-16 border-4 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin"></div>
             <i class="fa-solid fa-shield-halved text-emerald-400 absolute text-xl"></i>
@@ -75,6 +75,9 @@
         </a>
         <button onclick="checkAccess()" class="mt-4 text-xs text-slate-400 hover:text-white underline underline-offset-4">
             ဝင်ရောက်ပြီးပါက ဤနေရာကို နှိပ်၍ ပြန်လည်စစ်ဆေးပါ
+        </button>
+        <button onclick="switchAppSection('trial')" class="mt-4 w-full max-w-xs py-2.5 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 transition">
+    ← Adult MMsub Movies သို့ ပြန်သွားမည်
         </button>
     </div>
 
@@ -106,7 +109,57 @@
 
     <!-- Main Content Area -->
     <main class="app-main max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1">
-        
+      
+        <!-- SECTION SWITCHER: TRIAL vs TG VIP -->
+        <div class="flex items-center gap-2 p-1 bg-slate-900/80 border border-slate-800 rounded-xl w-fit mb-4">
+            <button id="tabTrialBtn" onclick="switchAppSection('trial')" 
+    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow">
+    <i class="fa-solid fa-play-circle"></i>
+    <span>Adult MMsub Movies</span>
+</button>
+            <button id="tabVipBtn" onclick="switchAppSection('vip')" 
+                class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-crown text-amber-400"></i>
+                <span>TG VIP Section</span>
+            </button>
+        </div>
+
+        <!-- SECTION 1: TRIAL USER SECTION -->
+        <section id="trialPage" class="space-y-4 sm:space-y-6">
+            <div class="detail-header flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <h2 class="detail-title text-xl sm:text-3xl font-semibold text-white">Adult MMsub Movies</h2>
+                        <span class="type-badge text-[9px] sm:text-[10px] uppercase tracking-wider font-bold px-2 py-1 rounded border">FREE</span>
+                    </div>
+                    <p id="trialTotalCount" class="text-xs text-slate-400 mt-0.5">Loading videos...</p>
+                </div>
+
+                <!-- Search Input for Trial -->
+                <div class="relative w-full md:w-72">
+                    <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/></svg>
+                    <input type="text" id="trialSearchInput" oninput="handleTrialSearch()" placeholder="Search trial videos..." class="search-field w-full border pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none transition">
+                </div>
+            </div>
+
+            <!-- Trial Loading Indicator -->
+            <div id="trialLoading" class="py-16 text-center">
+                <div class="inline-block w-10 h-10 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin mb-3"></div>
+                <p class="text-slate-400 font-medium text-sm">Loading trial videos...</p>
+            </div>
+
+            <!-- Trial Video Grid -->
+            <div id="trialVideoGrid" class="video-grid"></div>
+
+            <!-- Trial Pagination -->
+            <div id="trialPagination" class="pagination-bar px-0 py-4 flex flex-wrap items-center justify-between gap-3 hidden">
+                <div class="text-xs text-slate-400">
+                    Page <span id="trialCurrentPageNum" class="font-bold text-slate-200">1</span> of <span id="trialTotalPagesNum" class="font-bold text-slate-200">1</span>
+                </div>
+                <div id="trialPaginationControls" class="flex items-center gap-1.5 overflow-x-auto max-w-full py-1"></div>
+            </div>
+        </section>
+   
         <!-- PAGE 1: CATEGORIES OVERVIEW -->
         <section id="categoryPage" class="space-y-4 sm:space-y-6">
             <!-- Library overview -->

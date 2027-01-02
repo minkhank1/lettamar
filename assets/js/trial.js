@@ -219,3 +219,31 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('DOMContentLoaded', () => {
     switchAppSection('trial');
 });
+
+/* -------------------------------------------------------------
+ * SCROLL TO TOP BUTTON LOGIC (Trial & VIP)
+ * ------------------------------------------------------------- */
+function scrollToPageTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateScrollToTopVisibility() {
+    const btn = document.getElementById('scrollToTopBtn');
+    if (!btn) return;
+
+    const playerOpen = !document.getElementById('playerModal')?.classList.contains('hidden');
+    const detailOpen = !document.getElementById('trialDetailModal')?.classList.contains('hidden');
+    const deniedOpen = !document.getElementById('accessDeniedModal')?.classList.contains('hidden');
+    const shouldShow = window.scrollY > 250 && !playerOpen && !detailOpen && !deniedOpen;
+
+    if (shouldShow) {
+        btn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-3');
+        btn.classList.add('opacity-100', 'translate-y-0');
+    } else {
+        btn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-3');
+        btn.classList.remove('opacity-100', 'translate-y-0');
+    }
+}
+
+window.addEventListener('scroll', updateScrollToTopVisibility, { passive: true });
+

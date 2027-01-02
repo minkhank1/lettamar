@@ -399,10 +399,14 @@
     </footer>
 
     <!-- Scroll to Top Button (Always visible on Trial & VIP) -->
-    <button id="scrollToTopBtn" type="button" onclick="scrollToPageTop()" aria-label="Scroll to top"
-        style="position:fixed;bottom:20px;right:20px;z-index:9999;width:44px;height:44px;border-radius:50%;background:#00b98b;color:#fff;border:1px solid rgba(255,255,255,0.2);box-shadow:0 4px 16px rgba(0,185,139,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;">
-        <i class="fa-solid fa-arrow-up"></i>
+    <button id="scrollToTopBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'});document.documentElement.scrollTop=0;document.body.scrollTop=0;" aria-label="Scroll to top"
+        style="position:fixed;bottom:20px;right:20px;z-index:2147483647;width:46px;height:46px;border-radius:50%;background:#00b98b;color:#ffffff;border:2px solid rgba(255,255,255,0.25);box-shadow:0 4px 20px rgba(0,185,139,0.5);display:flex;align-items:center;justify-content:center;cursor:pointer;pointer-events:auto;touch-action:manipulation;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 19V5"></path>
+            <path d="m5 12 7-7 7 7"></path>
+        </svg>
     </button>
+
 
     <!-- MAIN SCRIPT LOGIC -->
     <script src="/assets/js/auth.js" defer></script>

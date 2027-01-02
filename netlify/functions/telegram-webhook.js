@@ -49,7 +49,8 @@ exports.handler = async (event) => {
     'မင်္ဂလာပါ 👋',
     '',
     'LETTAMAR မှ ကြိုဆိုပါတယ်။',
-    'Web App ကိုဖွင့်ရန် အောက်ပါ Button ကိုနှိပ်ပါ။'
+    'Web App ကိုဖွင့်ရန် အောက်ပါ Button ကိုနှိပ်ပါ။',
+    'VPN အသုံးပြုပေးပါ'
   ].join('\n');
 
   try {

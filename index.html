@@ -77,14 +77,14 @@
             ဝင်ရောက်ပြီးပါက ဤနေရာကို နှိပ်၍ ပြန်လည်စစ်ဆေးပါ
         </button>
         <button onclick="switchAppSection('trial')" class="mt-4 w-full max-w-xs py-2.5 px-6 bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium rounded-xl border border-slate-700 transition">
-    ← Adult MMsub Movies သို့ ပြန်သွားမည်
+            ← Adult MMsub Movies သို့ ပြန်သွားမည်
         </button>
     </div>
 
     <!-- Header -->
     <header class="sticky top-0 z-30 app-header px-4 sm:px-6 lg:px-8">
         <div class="max-w-7xl mx-auto header-inner">
-            <button type="button" class="brand-button" onclick="showCategoryPage()" aria-label="LETTAMAR library home">
+            <button type="button" class="brand-button" onclick="switchAppSection('trial')" aria-label="LETTAMAR library home">
                 <svg class="brand-symbol" viewBox="0 0 36 36" fill="none" aria-hidden="true">
                     <rect x="1" y="1" width="34" height="34" rx="9" stroke="currentColor" stroke-width="1.5"/>
                     <path d="M14 11.5L25 18L14 24.5V11.5Z" fill="currentColor"/>
@@ -110,13 +110,13 @@
     <!-- Main Content Area -->
     <main class="app-main max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 flex-1">
       
-        <!-- SECTION SWITCHER: TRIAL vs TG VIP -->
+        <!-- SECTION SWITCHER: ADULT MMSUB MOVIES vs TG VIP -->
         <div class="flex items-center gap-2 p-1 bg-slate-900/80 border border-slate-800 rounded-xl w-fit mb-4">
             <button id="tabTrialBtn" onclick="switchAppSection('trial')" 
-    class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow">
-    <i class="fa-solid fa-play-circle"></i>
-    <span>Adult MMsub Movies</span>
-</button>
+                class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow">
+                <i class="fa-solid fa-play-circle"></i>
+                <span>Adult MMsub Movies</span>
+            </button>
             <button id="tabVipBtn" onclick="switchAppSection('vip')" 
                 class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white">
                 <i class="fa-solid fa-crown text-amber-400"></i>
@@ -124,7 +124,7 @@
             </button>
         </div>
 
-        <!-- SECTION 1: TRIAL USER SECTION -->
+        <!-- SECTION 1: ADULT MMSUB MOVIES (TRIAL USER SECTION) -->
         <section id="trialPage" class="space-y-4 sm:space-y-6">
             <div class="detail-header flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
@@ -138,14 +138,14 @@
                 <!-- Search Input for Trial -->
                 <div class="relative w-full md:w-72">
                     <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20L16.5 16.5"/></svg>
-                    <input type="text" id="trialSearchInput" oninput="handleTrialSearch()" placeholder="Search trial videos..." class="search-field w-full border pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none transition">
+                    <input type="text" id="trialSearchInput" oninput="handleTrialSearch()" placeholder="Search Adult MMsub Movies..." class="search-field w-full border pl-10 pr-4 py-2 text-sm placeholder-slate-500 focus:outline-none transition">
                 </div>
             </div>
 
             <!-- Trial Loading Indicator -->
             <div id="trialLoading" class="py-16 text-center">
                 <div class="inline-block w-10 h-10 border-4 border-brand-500/20 border-t-brand-500 rounded-full animate-spin mb-3"></div>
-                <p class="text-slate-400 font-medium text-sm">Loading trial videos...</p>
+                <p class="text-slate-400 font-medium text-sm">Loading videos...</p>
             </div>
 
             <!-- Trial Video Grid -->
@@ -160,8 +160,8 @@
             </div>
         </section>
    
-        <!-- PAGE 1: CATEGORIES OVERVIEW -->
-        <section id="categoryPage" class="space-y-4 sm:space-y-6">
+        <!-- PAGE 1: CATEGORIES OVERVIEW (TG VIP) -->
+        <section id="categoryPage" class="hidden space-y-4 sm:space-y-6">
             <!-- Library overview -->
             <div class="library-hero">
                 <div>
@@ -354,6 +354,7 @@
     <script src="/assets/js/config.js" defer></script>
     <script src="/assets/js/library.js" defer></script>
     <script src="/assets/js/player.js" defer></script>
+    <script src="/assets/js/trial.js" defer></script>
 
 </body>
 </html>

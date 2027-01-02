@@ -225,8 +225,8 @@ document.addEventListener('DOMContentLoaded', () => {
  * ------------------------------------------------------------- */
 function scrollToPageTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    document.documentElement.scrollTo({ top: 0, behavior: 'smooth' });
-    document.body.scrollTo({ top: 0, behavior: 'smooth' });
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
 }
 
 function updateScrollToTopVisibility() {

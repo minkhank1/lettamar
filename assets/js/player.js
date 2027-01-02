@@ -529,4 +529,4 @@
 
         // Initialize category cards and run access check on launch
         renderCategoryCards();
-        checkAccess();
+        // checkAccess();

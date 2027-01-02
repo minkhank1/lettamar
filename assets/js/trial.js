@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------
- * TRIAL & TG VIP SECTION SWITCHER + TRIAL API LOGIC
+ * ADULT MMSUB MOVIES & TG VIP SECTION SWITCHER + API LOGIC
  * ------------------------------------------------------------- */
 let trialAllVideos = [];
 let trialFilteredVideos = [];
@@ -19,6 +19,10 @@ function switchAppSection(section) {
         categoryPage.classList.add('hidden');
         detailPage.classList.add('hidden');
 
+        // Adult MMsub Movies ဘက်ပြန်သွားရင် Access Denied modal ကို ဖျောက်ထားမည်
+        const deniedModal = document.getElementById('accessDeniedModal');
+        if (deniedModal) deniedModal.classList.add('hidden');
+
         tabTrialBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow";
         tabVipBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white";
 
@@ -32,6 +36,11 @@ function switchAppSection(section) {
 
         tabVipBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow";
         tabTrialBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white";
+
+        // VIP Section ကို ရွေးလိုက်မှသာ checkAccess() ကို run မည်
+        if (!isVipVerified && typeof checkAccess === 'function') {
+            checkAccess();
+        }
     }
 }
 
@@ -55,7 +64,7 @@ function initTrialApp() {
         })
         .catch(() => {
             loading.classList.add('hidden');
-            countEl.textContent = "Failed to load trial videos.";
+            countEl.textContent = "Failed to load videos.";
         });
 }
 
@@ -89,7 +98,7 @@ function renderTrialVideos() {
 
     grid.innerHTML = pageItems.map((v, idx) => {
         const globalIndex = start + idx;
-        const safeTitle = (v.title || 'Trial Video').replace(/"/g, '&quot;');
+        const safeTitle = (v.title || 'Adult MMsub Movie').replace(/"/g, '&quot;');
         const safeDesc = (v.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return `
             <button type="button" class="video-card" onclick="openTrialVideoPlayer(${globalIndex})">
@@ -150,7 +159,7 @@ function openTrialVideoPlayer(index) {
     if (!item || !item.video_url) return;
 
     activeVideoUrl = item.video_url;
-    const title = item.title || `Trial Video #${index + 1}`;
+    const title = item.title || `Adult MMsub Movie #${index + 1}`;
 
     document.getElementById("playerModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -160,7 +169,7 @@ function openTrialVideoPlayer(index) {
     }
 }
 
-// စဖွင့်ဖွင့်ချင်း Trial Section ကို default ပြသရန်
+// စဖွင့်ဖွင့်ချင်း Adult MMsub Movies Section ကို default ပြသရန်
 document.addEventListener('DOMContentLoaded', () => {
     switchAppSection('trial');
 });

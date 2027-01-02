@@ -1,0 +1,166 @@
+/* -------------------------------------------------------------
+ * TRIAL & TG VIP SECTION SWITCHER + TRIAL API LOGIC
+ * ------------------------------------------------------------- */
+let trialAllVideos = [];
+let trialFilteredVideos = [];
+let trialCurrentPage = 1;
+const trialItemsPerPage = 12;
+let trialInitialized = false;
+
+function switchAppSection(section) {
+    const trialPage = document.getElementById('trialPage');
+    const categoryPage = document.getElementById('categoryPage');
+    const detailPage = document.getElementById('detailPage');
+    const tabTrialBtn = document.getElementById('tabTrialBtn');
+    const tabVipBtn = document.getElementById('tabVipBtn');
+
+    if (section === 'trial') {
+        trialPage.classList.remove('hidden');
+        categoryPage.classList.add('hidden');
+        detailPage.classList.add('hidden');
+
+        tabTrialBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow";
+        tabVipBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white";
+
+        if (!trialInitialized) {
+            initTrialApp();
+        }
+    } else {
+        trialPage.classList.add('hidden');
+        categoryPage.classList.remove('hidden');
+        detailPage.classList.add('hidden');
+
+        tabVipBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 bg-brand-600 text-white shadow";
+        tabTrialBtn.className = "px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-2 text-slate-400 hover:text-white";
+    }
+}
+
+function initTrialApp() {
+    trialInitialized = true;
+    const loading = document.getElementById('trialLoading');
+    const countEl = document.getElementById('trialTotalCount');
+
+    loading.classList.remove('hidden');
+    fetch('https://video.moenatmin.uk/api_mmsub.php?t=' + new Date().getTime())
+        .then(res => res.json())
+        .then(videos => {
+            trialAllVideos = (Array.isArray(videos) ? videos : [])
+                .filter(v => v.category === 'hot_18')
+                .reverse();
+            trialFilteredVideos = [...trialAllVideos];
+            trialCurrentPage = 1;
+            loading.classList.add('hidden');
+            countEl.textContent = `Showing ${trialFilteredVideos.length} Videos`;
+            renderTrialVideos();
+        })
+        .catch(() => {
+            loading.classList.add('hidden');
+            countEl.textContent = "Failed to load trial videos.";
+        });
+}
+
+function handleTrialSearch() {
+    const q = (document.getElementById('trialSearchInput').value || '').trim().toLowerCase();
+    trialFilteredVideos = trialAllVideos.filter(v =>
+        (v.title || '').toLowerCase().includes(q) ||
+        (v.description || '').toLowerCase().includes(q) ||
+        (v.id || '').toLowerCase().includes(q)
+    );
+    trialCurrentPage = 1;
+    document.getElementById('trialTotalCount').textContent = `Showing ${trialFilteredVideos.length} Videos`;
+    renderTrialVideos();
+}
+
+function renderTrialVideos() {
+    const grid = document.getElementById('trialVideoGrid');
+    const pagination = document.getElementById('trialPagination');
+    const totalPages = Math.max(1, Math.ceil(trialFilteredVideos.length / trialItemsPerPage));
+
+    if (trialCurrentPage > totalPages) trialCurrentPage = totalPages;
+
+    const start = (trialCurrentPage - 1) * trialItemsPerPage;
+    const pageItems = trialFilteredVideos.slice(start, start + trialItemsPerPage);
+
+    if (pageItems.length === 0) {
+        grid.innerHTML = `<div class="empty-state col-span-full text-center text-slate-400 text-sm">Video မတွေ့ပါ။</div>`;
+        pagination.classList.add('hidden');
+        return;
+    }
+
+    grid.innerHTML = pageItems.map((v, idx) => {
+        const globalIndex = start + idx;
+        const safeTitle = (v.title || 'Trial Video').replace(/"/g, '&quot;');
+        const safeDesc = (v.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        return `
+            <button type="button" class="video-card" onclick="openTrialVideoPlayer(${globalIndex})">
+                <div class="video-thumb">
+                    <img src="${v.thumb}" alt="${safeTitle}" class="is-loaded" loading="lazy">
+                    <span class="video-number">#${globalIndex + 1}</span>
+                    <div class="play-overlay"><span><i class="fa-solid fa-play"></i></span></div>
+                    <span class="quality-badge"><i class="fa-solid fa-eye mr-1"></i>${v.views ?? 0}</span>
+                </div>
+                <div class="video-copy">
+                    <span class="video-kicker">HOT_18</span>
+                    <span class="video-name">${safeTitle}</span>
+                    ${safeDesc ? `<p class="text-[11px] text-slate-400 line-clamp-2 mt-1">${safeDesc}</p>` : ''}
+                    <div class="video-meta">
+                        <span><i class="fa-solid fa-shield-halved mr-1"></i>HLS</span>
+                        <span class="watch-label">Watch now</span>
+                    </div>
+                </div>
+            </button>
+        `;
+    }).join('');
+
+    // Pagination Render
+    document.getElementById('trialCurrentPageNum').textContent = trialCurrentPage;
+    document.getElementById('trialTotalPagesNum').textContent = totalPages;
+    const controls = document.getElementById('trialPaginationControls');
+    controls.innerHTML = '';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.className = 'page-button';
+    prevBtn.textContent = 'Prev';
+    prevBtn.disabled = trialCurrentPage <= 1;
+    prevBtn.onclick = () => { trialCurrentPage--; renderTrialVideos(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    controls.appendChild(prevBtn);
+
+    const startPage = Math.max(1, trialCurrentPage - 2);
+    const endPage = Math.min(totalPages, trialCurrentPage + 2);
+    for (let p = startPage; p <= endPage; p++) {
+        const b = document.createElement('button');
+        b.className = 'page-button' + (p === trialCurrentPage ? ' is-active' : '');
+        b.textContent = p;
+        b.onclick = () => { trialCurrentPage = p; renderTrialVideos(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+        controls.appendChild(b);
+    }
+
+    const nextBtn = document.createElement('button');
+    nextBtn.className = 'page-button';
+    nextBtn.textContent = 'Next';
+    nextBtn.disabled = trialCurrentPage >= totalPages;
+    nextBtn.onclick = () => { trialCurrentPage++; renderTrialVideos(); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+    controls.appendChild(nextBtn);
+
+    pagination.classList.remove('hidden');
+}
+
+function openTrialVideoPlayer(index) {
+    const item = trialFilteredVideos[index];
+    if (!item || !item.video_url) return;
+
+    activeVideoUrl = item.video_url;
+    const title = item.title || `Trial Video #${index + 1}`;
+
+    document.getElementById("playerModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+
+    if (window.loadVideo) {
+        window.loadVideo(item.video_url, title);
+    }
+}
+
+// စဖွင့်ဖွင့်ချင်း Trial Section ကို default ပြသရန်
+document.addEventListener('DOMContentLoaded', () => {
+    switchAppSection('trial');
+});

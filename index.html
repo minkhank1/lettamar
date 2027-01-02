@@ -390,13 +390,19 @@
         </div>
     </div>
 
-    <!-- Footer -->
+        <!-- Footer -->
     <footer class="app-footer py-6 px-4 sm:px-6 lg:px-8 text-xs text-slate-500 mt-4">
         <div class="footer-inner">
             <p>&copy; 2026 <span class="font-semibold text-slate-300">LETTAMAR</span>. All rights reserved.</p>
             <span class="footer-status">Protected streaming environment</span>
         </div>
     </footer>
+
+    <!-- Scroll to Top Button (Always visible on Trial & VIP) -->
+    <button id="scrollToTopBtn" type="button" onclick="scrollToPageTop()" aria-label="Scroll to top"
+        style="position:fixed;bottom:20px;right:20px;z-index:9999;width:44px;height:44px;border-radius:50%;background:#00b98b;color:#fff;border:1px solid rgba(255,255,255,0.2);box-shadow:0 4px 16px rgba(0,185,139,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;">
+        <i class="fa-solid fa-arrow-up"></i>
+    </button>
 
     <!-- MAIN SCRIPT LOGIC -->
     <script src="/assets/js/auth.js" defer></script>
@@ -405,14 +411,5 @@
     <script src="/assets/js/player.js" defer></script>
     <script src="/assets/js/trial.js" defer></script>
 
-
 </body>
-
-       <!-- Scroll to Top Button (Always visible on Trial & VIP) -->
-    <button id="scrollToTopBtn" type="button" onclick="window.scrollTo({top:0,behavior:'smooth'});document.documentElement.scrollTop=0;document.body.scrollTop=0;" aria-label="Scroll to top"
-        style="position:fixed;bottom:20px;right:20px;z-index:9999;width:44px;height:44px;border-radius:50%;background:#00b98b;color:#fff;border:1px solid rgba(255,255,255,0.2);box-shadow:0 4px 16px rgba(0,185,139,0.4);display:flex;align-items:center;justify-content:center;cursor:pointer;">
-        <i class="fa-solid fa-arrow-up"></i>
-    </button>
-
-    
 </html>

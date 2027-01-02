@@ -6,6 +6,7 @@ let trialFilteredVideos = [];
 let trialCurrentPage = 1;
 const trialItemsPerPage = 12;
 let trialInitialized = false;
+let selectedTrialVideo = null;
 
 function switchAppSection(section) {
     const trialPage = document.getElementById('trialPage');
@@ -13,6 +14,8 @@ function switchAppSection(section) {
     const detailPage = document.getElementById('detailPage');
     const tabTrialBtn = document.getElementById('tabTrialBtn');
     const tabVipBtn = document.getElementById('tabVipBtn');
+
+    closeTrialDetailModal();
 
     if (section === 'trial') {
         trialPage.classList.remove('hidden');
@@ -101,20 +104,20 @@ function renderTrialVideos() {
         const safeTitle = (v.title || 'Adult MMsub Movie').replace(/"/g, '&quot;');
         const safeDesc = (v.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         return `
-            <button type="button" class="video-card" onclick="openTrialVideoPlayer(${globalIndex})">
+            <button type="button" class="video-card" onclick="openTrialDetailModal(${globalIndex})">
                 <div class="video-thumb">
                     <img src="${v.thumb}" alt="${safeTitle}" class="is-loaded" loading="lazy">
                     <span class="video-number">#${globalIndex + 1}</span>
-                    <div class="play-overlay"><span><i class="fa-solid fa-play"></i></span></div>
+                    <div class="play-overlay"><span><i class="fa-solid fa-eye"></i></span></div>
                     <span class="quality-badge"><i class="fa-solid fa-eye mr-1"></i>${v.views ?? 0}</span>
                 </div>
                 <div class="video-copy">
-                    <span class="video-kicker">HOT_18</span>
+                    <span class="video-kicker">${v.category || 'HOT_18'}</span>
                     <span class="video-name">${safeTitle}</span>
                     ${safeDesc ? `<p class="text-[11px] text-slate-400 line-clamp-2 mt-1">${safeDesc}</p>` : ''}
                     <div class="video-meta">
                         <span><i class="fa-solid fa-shield-halved mr-1"></i>HLS</span>
-                        <span class="watch-label">Watch now</span>
+                        <span class="watch-label">View details</span>
                     </div>
                 </div>
             </button>
@@ -154,12 +157,45 @@ function renderTrialVideos() {
     pagination.classList.remove('hidden');
 }
 
-function openTrialVideoPlayer(index) {
+// Content ကိုနှိပ်လိုက်ရင် Details (Title, Image, Description) အရင်ပြမည်
+function openTrialDetailModal(index) {
     const item = trialFilteredVideos[index];
-    if (!item || !item.video_url) return;
+    if (!item) return;
+
+    selectedTrialVideo = item;
+
+    const modal = document.getElementById('trialDetailModal');
+    if (!modal) return;
+
+    document.getElementById('trialDetailThumb').src = item.thumb || '';
+    document.getElementById('trialDetailThumb').alt = item.title || 'Adult MMsub Movie';
+    document.getElementById('trialDetailTitle').textContent = item.title || `Adult MMsub Movie #${index + 1}`;
+    document.getElementById('trialDetailCategory').textContent = item.category || 'HOT_18';
+    document.getElementById('trialDetailViews').innerHTML = `<i class="fa-solid fa-eye mr-1"></i>${(item.views ?? 0).toLocaleString()} views`;
+    document.getElementById('trialDetailDesc').textContent = (item.description || 'No description available.').trim();
+
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeTrialDetailModal() {
+    const modal = document.getElementById('trialDetailModal');
+    if (!modal) return;
+    modal.classList.add('hidden');
+    if (document.getElementById('playerModal')?.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+    }
+}
+
+// Details Modal ထဲက "Video ကြည့်မည်" ကို နှိပ်မှ Player အလုပ်လုပ်မည်
+function playFromTrialDetail() {
+    if (!selectedTrialVideo || !selectedTrialVideo.video_url) return;
+
+    const item = selectedTrialVideo;
+    closeTrialDetailModal();
 
     activeVideoUrl = item.video_url;
-    const title = item.title || `Adult MMsub Movie #${index + 1}`;
+    const title = item.title || 'Adult MMsub Movie';
 
     document.getElementById("playerModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -168,6 +204,16 @@ function openTrialVideoPlayer(index) {
         window.loadVideo(item.video_url, title);
     }
 }
+
+// Escape ခလုတ်နှိပ်ရင် Details Modal ပိတ်ရန်
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        const detailModal = document.getElementById('trialDetailModal');
+        if (detailModal && !detailModal.classList.contains('hidden')) {
+            closeTrialDetailModal();
+        }
+    }
+});
 
 // စဖွင့်ဖွင့်ချင်း Adult MMsub Movies Section ကို default ပြသရန်
 document.addEventListener('DOMContentLoaded', () => {

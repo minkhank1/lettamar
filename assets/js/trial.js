@@ -248,5 +248,5 @@ function updateScrollToTopVisibility() {
     }
 }
 
-window.addEventListener('scroll', updateScrollToTopVisibility, { passive: true });
-document.addEventListener('scroll', updateScrollToTopVisibility, { passive: true, capture: true });
+window.addEventListener('scroll');
+document.addEventListener('scroll');
